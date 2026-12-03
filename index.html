@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ali Ekonometrika — ARDL, ECM & Makro Laboratoriya (2000–2023)</title>
+<style>
+  :root {
+    --bg: #fdf8f9;
+    --surface: #ffffff;
+    --surface-soft: #faf0f2;
+    --burgundy-950: #2b0610;
+    --burgundy-900: #4a0d1d;
+    --burgundy-800: #6b142b;
+    --burgundy-700: #881337;
+    --burgundy-600: #9f1239;
+    --burgundy-200: #fecdd3;
+    --burgundy-100: #ffe4e6;
+    --border: #e5c6ce;
+    --text: #271016;
+    --muted: #6e4752;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --bad: #b91c1c;
+    --bad-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header {
+    background: linear-gradient(135deg, var(--burgundy-950) 0%, var(--burgundy-800) 100%);
+    color: #fff;
+    padding: 18px 28px;
+    border-bottom: 3px solid var(--burgundy-600);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.3rem; letter-spacing: 0.2px; }
+  header .sub { font-size: 0.85rem; color: var(--burgundy-200); margin-top: 2px; }
+  .country-pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 28px;
+    background: var(--burgundy-900);
+    border-bottom: 1px solid var(--burgundy-700);
+  }
+  nav button {
+    background: rgba(255,255,255,0.08);
+    color: #fce7ec;
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.18s ease;
+  }
+  nav button:hover { background: rgba(255,255,255,0.18); }
+  nav button.active {
+    background: #ffffff;
+    color: var(--burgundy-900);
+    border-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+  }
+  main { max-width: 1340px; margin: 0 auto; padding: 22px 28px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 370px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 10px rgba(74, 13, 29, 0.05);
+  }
+  .card h2 {
+    margin: 0 0 12px 0;
+    font-size: 1.08rem;
+    color: var(--burgundy-800);
+    border-bottom: 1px solid var(--burgundy-100);
+    padding-bottom: 8px;
+  }
+  .card h3 { margin: 14px 0 8px 0; font-size: 0.95rem; color: var(--burgundy-700); }
+  label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--muted); margin: 11px 0 4px; }
+  select, input[type="text"], input[type="number"], textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.88rem;
+  }
+  select:focus, input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--burgundy-700);
+    box-shadow: 0 0 0 2px rgba(136, 19, 55, 0.15);
+  }
+  input[type="range"] { width: 100%; accent-color: var(--burgundy-700); cursor: pointer; }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .chk-row input { width: 16px; height: 16px; accent-color: var(--burgundy-700); }
+  .btn {
+    background: var(--burgundy-700);
+    color: #fff;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+    margin-top: 10px;
+  }
+  .btn:hover { background: var(--burgundy-800); }
+  .btn-outline {
+    background: var(--surface-soft);
+    color: var(--burgundy-800);
+    border: 1px solid var(--burgundy-700);
+  }
+  .btn-outline:hover { background: var(--burgundy-100); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--burgundy-700);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .kpi .lbl { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 1.12rem; font-weight: 700; color: var(--burgundy-900); margin-top: 3px; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .b-bad { background: var(--bad-bg); color: var(--bad); }
+  svg {
+    width: 100%;
+    height: auto;
+    background: #fffcfd;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: block;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+  th {
+    background: var(--burgundy-800);
+    color: #fff;
+    padding: 8px 10px;
+    text-align: right;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  td { padding: 7px 10px; border-bottom: 1px solid var(--burgundy-100); text-align: right; }
+  tr:nth-child(even) td { background: #fdf6f8; }
+  tr.crisis-row td { background: #ffe4e6; font-weight: 600; }
+  .note-box {
+    background: var(--surface-soft);
+    border-left: 4px solid var(--burgundy-700);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: var(--text);
+    margin-top: 12px;
+  }
+  .source-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .src-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    font-size: 0.83rem;
+  }
+  .src-card strong { color: var(--burgundy-800); display: block; margin-bottom: 4px; }
+  .code-tag {
+    display: inline-block;
+    background: var(--burgundy-900);
+    color: #fff;
+    font-family: monospace;
+    font-size: 0.76rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin: 2px 2px 2px 0;
+  }
+  .edit-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--burgundy-100);
+    border: 1px solid var(--burgundy-200);
+    padding: 10px 14px;
+    border-radius: 9px;
+    margin-bottom: 12px;
+  }
+  td input.cell-inp {
+    width: 92px;
+    padding: 4px 6px;
+    text-align: right;
+    font-size: 0.83rem;
+    background: #fff;
+    border: 1px solid var(--burgundy-600);
+  }
+  td:first-child input.cell-inp { width: 68px; text-align: left; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Ali Ekonometrika — ARDL Bounds Test, ECM &amp; Makroiqtisadi Laboratoriya</h1>
+    <div class="sub">Enerji istehlakı, əsas kapital və iqtisadi artım (2000–2023) | Pesaran, Shin &amp; Smith (2001)</div>
+  </div>
+  <div class="country-pill" id="activeCountryBadge">Aktiv ölkə: Azərbaycan (2000–2023)</div>
+</header>
+
+<nav id="navTabs">
+  <button class="active" data-tab="tab1">1. ARDL Bounds Test &amp; Kointeqrasiya</button>
+  <button data-tab="tab2">2. Uzunmüddətli Elastiklik &amp; ECM Simulyatoru</button>
+  <button data-tab="tab3">3. Vahid Kök (ADF) &amp; CUSUM Sabitlik</button>
+  <button data-tab="tab4">4. Verilənlər Bazası &amp; Rəsmi Mənbələr</button>
+</nav>
+
+<main>
+  <!-- TAB 1: ARDL BOUNDS TEST & COINTEGRATION -->
+  <section id="tab1" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>ARDL Spesifikasiyası və İdarəetmə</h2>
+        <label>Model Spesifikasiyası:</label>
+        <select id="ardlSpec" onchange="updateAll()">
+          <option value="full">Tam model: ln(GDP) ~ ln(Energy) + ln(Capital)</option>
+          <option value="biv">İkidəyişənli model: ln(GDP) ~ ln(Energy)</option>
+        </select>
+
+        <label>Gecikmə (Lag) Strukturu:</label>
+        <select id="ardlLag" onchange="updateAll()">
+          <option value="1">ARDL(1, 1, 1) — Standart qısa dinamika (1 lag)</option>
+          <option value="2">ARDL(2, 1, 1) — Genişləndirilmiş AR(2) dinamikası</option>
+        </select>
+
+        <label class="chk-row">
+          <input type="checkbox" id="chkDummy" checked onchange="updateAll()">
+          <span>Böhran dummysi daxil et (2015–2016 və 2020 şokları)</span>
+        </label>
+
+        <h3>Əlavə CSV Sətirləri Daxil Et</h3>
+        <label style="margin-top:4px;font-weight:400;">Format: <code>İl, ÜDM (mlrd $), Enerji (EJ), Kapital (mlrd $)</code></label>
+        <textarea id="csvAppendBox" rows="3" placeholder="2024, 52.80, 0.72, 12.40"></textarea>
+        <div class="btn-row">
+          <button class="btn" onclick="appendCsvRows()">CSV Sətirlərini Əlavə Et</button>
+          <button class="btn btn-outline" onclick="resetDefaultData()">İlkin Bazaya Qayıt</button>
+        </div>
+
+        <div class="note-box" style="margin-top:14px;">
+          <strong>Pesaran və b. (2001) Qaydası (Case III):</strong><br>
+          • <b>F &gt; I(1)</b> yuxarı sərhədi: Kointeqrasiya (uzunmüddətli əlaqə) təsdiqlənir.<br>
+          • <b>I(0) &le; F &le; I(1)</b>: Qeyri-müəyyən zona.<br>
+          • <b>F &lt; I(0)</b> aşağı sərhədi: Kointeqrasiya yoxdur.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ARDL Bounds Test Nəticələri və Pesaran (2001) Şkalası</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="lbl">Hesablanmış F-statistika</div>
+            <div class="val" id="kpiF">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">5% Kritik Sərhədlər [I(0) – I(1)]</div>
+            <div class="val" id="kpiBounds5">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Kointeqrasiya Statusu</div>
+            <div class="val" id="kpiCointStatus">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">R² / Düzəldilmiş R²</div>
+            <div class="val" id="kpiArdlR2">—</div>
+          </div>
+        </div>
+
+        <h3>Pesaran, Shin &amp; Smith (2001) Kritik Sərhədlər Şkalası (10%, 5%, 1%)</h3>
+        <svg id="svgBounds" viewBox="0 0 760 210"></svg>
+
+        <h3>Qiymətləndirilmiş ARDL-UECM Əmsalları</h3>
+        <div style="overflow-x:auto;">
+          <table id="tblArdlCoef"></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LONG-RUN ELASTICITY & ECM SIMULATOR -->
+  <section id="tab2" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Uzunmüddətli Elastiklik &amp; Şok Simulyatoru</h2>
+        <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">
+          Aktiv modelin uzunmüddətli elastiklikləri (&theta;<sub>Energy</sub>, &theta;<sub>Capital</sub>) və xəta təshihi sürəti (&lambda; = ECT<sub>t-1</sub>) əsasında tarazlığa qayıdış trayektoriyasını simulyasiya edin.
+        </p>
+
+        <label>Enerji istehlakı dəyişimi (&Delta; ln Energy, %): <b id="lblShockE">+5.0%</b></label>
+        <input type="range" id="rngShockE" min="-15" max="20" step="0.5" value="5" oninput="renderEcmSim()">
+
+        <label>Əsas kapital dəyişimi (&Delta; ln Capital, %): <b id="lblShockK">+8.0%</b></label>
+        <input type="range" id="rngShockK" min="-15" max="25" step="0.5" value="8" oninput="renderEcmSim()">
+
+        <label>İlkin tarazlıq sapması (ECT<sub>0</sub> şoku, %): <b id="lblShockEct">-6.0%</b></label>
+        <input type="range" id="rngShockEct" min="-20" max="20" step="0.5" value="-6" oninput="renderEcmSim()">
+
+        <label class="chk-row">
+          <input type="checkbox" id="chkOverrideLambda" onchange="renderEcmSim()">
+          <span>ECT<sub>t-1</sub> sürətini (&lambda;) əl ilə tənzimlə</span>
+        </label>
+        <div id="manualLambdaWrap" style="display:none;">
+          <label>Xəta təshihi əmsalı (&lambda;): <b id="lblManualLam">-0.42</b></label>
+          <input type="range" id="rngManualLam" min="-0.95" max="-0.05" step="0.01" value="-0.42" oninput="renderEcmSim()">
+        </div>
+
+        <div class="note-box" id="ecmFormulaNote"></div>
+      </div>
+
+      <div class="card">
+        <h2>Uzunmüddətli Elastikliklər və Tarazlığa Qayıdış Dinamikası</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="lbl">Enerji Elastikliyi (&theta;<sub>E</sub>)</div>
+            <div class="val" id="kpiElastE">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Kapital Elastikliyi (&theta;<sub>K</sub>)</div>
+            <div class="val" id="kpiElastK">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Qayıdış Sürəti (ECT<sub>t-1</sub>, &lambda;)</div>
+            <div class="val" id="kpiLambda">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Yarımparçalanma Dövrü (t<sub>1/2</sub>)</div>
+            <div class="val" id="kpiHalfLife">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Uzunmüddətli ÜDM Təsiri</div>
+            <div class="val" id="kpiLrImpact">—</div>
+          </div>
+        </div>
+
+        <h3>Tarazlıqdan Sapmanın (ECT<sub>t</sub>) Sönməsi və ÜDM Reaksiyası (t = 0…15 il)</h3>
+        <svg id="svgEcm" viewBox="0 0 760 290"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: UNIT ROOT (ADF) & CUSUM STABILITY -->
+  <section id="tab3" class="panel">
+    <div class="card" style="margin-bottom:20px;">
+      <h2>Vahid Kök (ADF) və Model Diaqnostik Testlərinin Xülasə Cədvəli</h2>
+      <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">
+        ARDL sərhəd testinin əsas şərti dəyişənlərin I(0) və ya I(1) olması və heç bir dəyişənin I(2) olmamasıdır. Aşağıdakı testlər aktiv verilənlər bazası üzrə avtomatik hesablanır.
+      </p>
+      <div style="overflow-x:auto;">
+        <table id="tblAdfDiag"></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Parametrlərin Sabitliyi: CUSUM Qrafiki (5% Kritik Sərhədlər, 2001–2023)</h2>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="lbl">CUSUM Maksimum Sapma</div>
+          <div class="val" id="kpiCusumMax">—</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">5% Kritik Hədd (Son dövr)</div>
+          <div class="val" id="kpiCusumCrit">—</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Struktur Sabitlik Nəticəsi</div>
+          <div class="val" id="kpiCusumStatus">—</div>
+        </div>
+      </div>
+      <svg id="svgCusum" viewBox="0 0 920 310"></svg>
+      <div class="note-box">
+        <strong>Brown, Durbin &amp; Evans (1975) CUSUM Testi:</strong> Rekursiv qalıqların kumulyativ cəmi mavi/bordo xətlə göstərilir. Əyri 5%-lik qırmızı qırıq kritik sərhədlər daxilində qaldıqda model əmsalları 2001–2023 dövrü ərzində struktur cəhətdən sabit hesab olunur.
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: DATABASE & OFFICIAL SOURCES (ADAPTIVE & EDITABLE) -->
+  <section id="tab4" class="panel">
+    <div class="card">
+      <h2>Verilənlər Bazası &amp; Rəsmi Mənbələr (2000–2023)</h2>
+
+      <div class="source-cards">
+        <div class="src-card">
+          <strong>1. World Bank — World Development Indicators (WDI)</strong>
+          Real ÜDM (sabit 2015 ABŞ dolları) və Əsas Kapitala Ümumi Sabit İnvestisiyalar:<br>
+          <span class="code-tag">NY.GDP.MKTP.KD</span>
+          <span class="code-tag">NE.GDI.FTOT.KD</span>
+          <span class="code-tag">EG.USE.PCAP.KG.OE</span>
+        </div>
+        <div class="src-card">
+          <strong>2. Energy Institute (Statistical Review of World Energy)</strong>
+          İlkin enerji istehlakı (Primary Energy Consumption, Exajoules — EJ):<br>
+          <span class="code-tag">EI-SRWE-PEC-EJ</span>
+          <span class="code-tag">ISO: AZE</span>
+        </div>
+        <div class="src-card">
+          <strong>3. Azərbaycan Respublikası Dövlət Statistika Komitəsi (DSK)</strong>
+          ÜDM dinamikası, yanacaq-enerji balansı və əsas kapitala investisiyalar:<br>
+          <span class="code-tag">DSK-SNA-GDP</span>
+          <span class="code-tag">DSK-EB-01</span>
+          <span class="code-tag">DSK-INV-FC</span>
+        </div>
+      </div>
+
+      <div class="edit-bar">
+        <div>
+          <strong style="color:var(--burgundy-900);">Aktiv Verilənlər Dəsti:</strong>
+          <span id="dbStatusText" style="font-size:0.86rem;color:var(--muted);">Azərbaycan (2000–2023) — Rəsmi Baza</span>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn" id="btnToggleEdit" onclick="toggleEditMode()">Redaktə et / Başqa ölkə daxil et</button>
+          <button class="btn btn-outline" id="btnSaveEdit" style="display:none;" onclick="saveEditedTable()">Dəyişiklikləri Tətbiq Et</button>
+          <button class="btn btn-outline" id="btnAddRow" style="display:none;" onclick="addEmptyRow()">+ Sətir Əlavə Et</button>
+          <button class="btn btn-outline" onclick="resetDefaultData()">Azərbaycan (2000–2023) Bərpa Et</button>
+        </div>
+      </div>
+
+      <div id="bulkImportBox" style="display:none; margin-bottom:14px; background:var(--surface-soft); padding:12px; border-radius:9px; border:1px solid var(--border);">
+        <div style="display:grid; grid-template-columns: 240px 1fr; gap:12px; align-items:start;">
+          <div>
+            <label style="margin-top:0;">Ölkə / Region Adı:</label>
+            <input type="text" id="inpCountryName" value="Azərbaycan">
+            <p style="font-size:0.78rem;color:var(--muted);margin-top:6px;">
+              İstənilən ölkənin (məs. Türkiyə, Qazaxıstan, Norveç) CSV/Excel cədvəlini sağ xanaya yapışdırıb <b>"Cədvəli Yenilə"</b> düyməsini sıxın.
+            </p>
+          </div>
+          <div>
+            <label style="margin-top:0;">Toplu CSV / Excel Yapışdırma (Sütunlar: <code>İl, ÜDM (mlrd $), Enerji (EJ), Kapital (mlrd $)</code>):</label>
+            <textarea id="bulkCsvArea" rows="4" placeholder="2000, 14.25, 0.48, 3.10&#10;2001, 15.66, 0.49, 3.74"></textarea>
+            <button class="btn" onclick="importBulkCountry()">Cədvəli Yenilə və Bütün Modelləri Hesabla</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="max-height:460px; overflow:auto; border:1px solid var(--border); border-radius:9px;">
+        <table id="tblDatabase"></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// --- TAB NAVIGATION ---
+document.querySelectorAll('#navTabs button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#navTabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  };
+});
+
+// --- OFFICIAL AZERBAIJAN DATA (2000-2023) ---
+// GDP: Real GDP (constant 2015 US$, billions) - WDI NY.GDP.MKTP.KD
+// Energy: Primary Energy Consumption (Exajoules, EJ) - Energy Institute / DSK Energy Balance
+// Capital: Gross Fixed Capital Formation (constant 2015 US$, billions) - WDI NE.GDI.FTOT.KD
+const AZ_DEFAULT_DATA = [
+  { year: 2000, gdp: 14.25, energy: 0.48, capital: 3.10 },
+  { year: 2001, gdp: 15.66, energy: 0.49, capital: 3.74 },
+  { year: 2002, gdp: 17.13, energy: 0.50, capital: 6.88 },
+  { year: 2003, gdp: 18.88, energy: 0.52, capital: 11.11 },
+  { year: 2004, gdp: 20.63, energy: 0.54, capital: 12.62 },
+  { year: 2005, gdp: 26.41, energy: 0.58, capital: 13.45 },
+  { year: 2006, gdp: 35.52, energy: 0.59, capital: 15.44 },
+  { year: 2007, gdp: 44.57, energy: 0.56, capital: 16.64 },
+  { year: 2008, gdp: 49.29, energy: 0.58, capital: 20.09 },
+  { year: 2009, gdp: 53.92, energy: 0.52, capital: 16.39 },
+  { year: 2010, gdp: 56.43, energy: 0.50, capital: 16.72 },
+  { year: 2011, gdp: 56.47, energy: 0.54, capital: 16.89 },
+  { year: 2012, gdp: 57.71, energy: 0.57, capital: 17.56 },
+  { year: 2013, gdp: 61.06, energy: 0.59, capital: 18.35 },
+  { year: 2014, gdp: 62.77, energy: 0.61, capital: 18.04 },
+  { year: 2015, gdp: 63.46, energy: 0.63, capital: 16.04 },
+  { year: 2016, gdp: 61.49, energy: 0.62, capital: 12.53 },
+  { year: 2017, gdp: 61.61, energy: 0.61, capital: 12.20 },
+  { year: 2018, gdp: 62.53, energy: 0.62, capital: 12.15 },
+  { year: 2019, gdp: 64.09, energy: 0.66, capital: 11.86 },
+  { year: 2020, gdp: 61.40, energy: 0.64, capital: 11.02 },
+  { year: 2021, gdp: 64.84, energy: 0.67, capital: 10.36 },
+  { year: 2022, gdp: 67.89, energy: 0.69, capital: 10.95 },
+  { year: 2023, gdp: 68.64, energy: 0.71, capital: 11.98 }
+];
+
+let currentCountry = "Azərbaycan";
+let dataset = JSON.parse(JSON.stringify(AZ_DEFAULT_DATA));
+let isEditing = false;
+let latestModel = null;
+
+// --- LINEAR ALGEBRA & OLS HELPERS ---
+function solveLinear(A, b) {
+  const n = b.length;
+  const M = A.map((r, i) => [...r, b[i]]);
+  for (let i = 0; i < n; i++) {
+    let maxR = i;
+    for (let k = i + 1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[maxR][i])) maxR = k;
+    [M[i], M[maxR]] = [M[maxR], M[i]];
+    if (Math.abs(M[i][i]) < 1e-12) return null;
+    for (let k = i + 1; k < n; k++) {
+      const f = M[k][i] / M[i][i];
+      for (let j = i; j <= n; j++) M[k][j] -= f * M[i][j];
+    }
+  }
+  const x = Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    x[i] = M[i][n];
+    for (let j = i + 1; j < n; j++) x[i] -= M[i][j] * x[j];
+    x[i] /= M[i][i];
+  }
+  return x;
+}
+
+function invertMatrix(A) {
+  const n = A.length;
+  const M = A.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
+  for (let i = 0; i < n; i++) {
+    let maxR = i;
+    for (let k = i + 1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[maxR][i])) maxR = k;
+    [M[i], M[maxR]] = [M[maxR], M[i]];
+    const piv = M[i][i];
+    if (Math.abs(piv) < 1e-12) return null;
+    for (let j = 0; j < 2 * n; j++) M[i][j] /= piv;
+    for (let k = 0; k < n; k++) {
+      if (k !== i) {
+        const f = M[k][i];
+        for (let j = 0; j < 2 * n; j++) M[k][j] -= f * M[i][j];
+      }
+    }
+  }
+  return M.map(r => r.slice(n));
+}
+
+function olsFit(X, y) {
+  const n = y.length, p = X[0].length;
+  if (n <= p + 1) return null;
+  const XtX = Array.from({ length: p }, () => Array(p).fill(0));
+  const Xty = Array(p).fill(0);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < p; j++) {
+      Xty[j] += X[i][j] * y[i];
+      for (let k = 0; k < p; k++) XtX[j][k] += X[i][j] * X[i][k];
+    }
+  }
+  const beta = solveLinear(XtX, Xty);
+  const invXtX = invertMatrix(XtX);
+  if (!beta || !invXtX) return null;
+  const yhat = X.map(r => r.reduce((s, v, j) => s + v * beta[j], 0));
+  const e = y.map((yi, i) => yi - yhat[i]);
+  const ybar = y.reduce((a, b) => a + b, 0) / n;
+  const tss = y.reduce((s, yi) => s + (yi - ybar) ** 2, 0);
+  const rss = e.reduce((s, ei) => s + ei * ei, 0);
+  const r2 = tss > 0 ? 1 - rss / tss : 0;
+  const r2adj = 1 - ((1 - r2) * (n - 1)) / (n - p);
+  const s2 = rss / (n - p);
+  const se = invXtX.map((r, j) => Math.sqrt(Math.max(0, s2 * r[j])));
+  const tstat = beta.map((b, j) => (se[j] > 0 ? b / se[j] : 0));
+  let dwNum = 0;
+  for (let i = 1; i < n; i++) dwNum += (e[i] - e[i - 1]) ** 2;
+  const dw = rss > 0 ? dwNum / rss : 2;
+  return { beta, se, tstat, r2, r2adj, rss, tss, s2, dw, e, yhat, invXtX, n, p };
+}
+
+// Wald F-test for subset of indices R (e.g. [1, 2, 3])
+function waldFTest(fit, idxList) {
+  const q = idxList.length;
+  const Rbeta = idxList.map(i => fit.beta[i]);
+  const RVR = Array.from({ length: q }, (_, a) =>
+    Array.from({ length: q }, (_, b) => fit.s2 * fit.invXtX[idxList[a]][idxList[b]])
+  );
+  const invRVR = invertMatrix(RVR);
+  if (!invRVR) return 0;
+  let quad = 0;
+  for (let a = 0; a < q; a++) {
+    for (let b = 0; b < q; b++) quad += Rbeta[a] * invRVR[a][b] * Rbeta[b];
+  }
+  return Math.max(0, quad / q);
+}
+
+// --- TAB 1: ARDL BOUNDS TEST ---
+function runArdlModel() {
+  const spec = document.getElementById('ardlSpec').value; // 'full' or 'biv'
+  const lagOrder = parseInt(document.getElementById('ardlLag').value, 10);
+  const useDummy = document.getElementById('chkDummy').checked;
+
+  const sorted = [...dataset].sort((a, b) => a.year - b.year);
+  const lnY = sorted.map(d => Math.log(d.gdp));
+  const lnE = sorted.map(d => Math.log(d.energy));
+  const lnK = sorted.map(d => Math.log(d.capital));
+  const yrs = sorted.map(d => d.year);
+
+  const startIdx = lagOrder === 2 ? 2 : 1;
+  const X = [], y = [], names = [], usedYears = [];
+
+  for (let t = startIdx; t < sorted.length; t++) {
+    const dY_t = lnY[t] - lnY[t - 1];
+    const dY_1 = lnY[t - 1] - lnY[t - 2];
+    const dE_t = lnE[t] - lnE[t - 1];
+    const dK_t = lnK[t] - lnK[t - 1];
+    const dum = (yrs[t] === 2015 || yrs[t] === 2016 || yrs[t] === 2020) ? 1 : 0;
+
+    y.push(dY_t);
+    usedYears.push(yrs[t]);
+
+    if (spec === 'full') {
+      const row = [1, lnY[t - 1], lnE[t - 1], lnK[t - 1], dE_t, dK_t];
+      if (lagOrder === 2) row.push(dY_1);
+      if (useDummy) row.push(dum);
+      X.push(row);
+    } else {
+      const row = [1, lnY[t - 1], lnE[t - 1], dE_t];
+      if (lagOrder === 2) row.push(dY_1);
+      if (useDummy) row.push(dum);
+      X.push(row);
+    }
+  }
+
+  if (spec === 'full') {
+    names.push("Sabit hədd (c₀)", "ln(GDP)_{t-1} [ECT sürəti λ]", "ln(Energy)_{t-1}", "ln(Capital)_{t-1}", "Δln(Energy)_t", "Δln(Capital)_t");
+  } else {
+    names.push("Sabit hədd (c₀)", "ln(GDP)_{t-1} [ECT sürəti λ]", "ln(Energy)_{t-1}", "Δln(Energy)_t");
+  }
+  if (lagOrder === 2) names.push("Δln(GDP)_{t-1}");
+  if (useDummy) names.push("Böhran Dummysi (2015–16, 2020)");
+
+  const fit = olsFit(X, y);
+  if (!fit) return;
+
+  const levelIndices = spec === 'full' ? [1, 2, 3] : [1, 2];
+  const fStat = waldFTest(fit, levelIndices);
+
+  // Pesaran, Shin & Smith (2001) Table CI(iii) Case III (Unrestricted intercept, no trend)
+  const bounds = spec === 'full'
+    ? { i0_10: 3.17, i1_10: 4.14, i0_5: 3.79, i1_5: 4.85, i0_1: 5.15, i1_1: 6.36 } // k=2
+    : { i0_10: 4.04, i1_10: 4.78, i0_5: 4.94, i1_5: 5.73, i0_1: 6.84, i1_1: 7.84 }; // k=1
+
+  document.getElementById('kpiF').textContent = fStat.toFixed(3);
+  document.getElementById('kpiBounds5').textContent = `${bounds.i0_5.toFixed(2)} – ${bounds.i1_5.toFixed(2)}`;
+  document.getElementById('kpiArdlR2').textContent = `${fit.r2.toFixed(3)} / ${fit.r2adj.toFixed(3)}`;
+
+  const stEl = document.getElementById('kpiCointStatus');
+  if (fStat > bounds.i1_5) {
+    stEl.innerHTML = `<span class="badge b-ok">Kointeqrasiya VAR (5%)</span>`;
+  } else if (fStat >= bounds.i0_5) {
+    stEl.innerHTML = `<span class="badge b-warn">Qeyri-müəyyən zona</span>`;
+  } else {
+    stEl.innerHTML = `<span class="badge b-bad">Kointeqrasiya YOXDUR</span>`;
+  }
+
+  // Long-run elasticities: theta_j = - beta_level_j / beta_lnY_{t-1}
+  const lam = fit.beta[1];
+  const elastE = lam !== 0 ? -fit.beta[2] / lam : 0;
+  const elastK = (spec === 'full' && lam !== 0) ? -fit.beta[3] / lam : 0;
+
+  latestModel = { fit, X, y, names, usedYears, spec, lam, elastE, elastK, fStat, bounds };
+
+  drawBoundsScale(fStat, bounds);
+  renderArdlTable(fit, names);
+}
+
+function drawBoundsScale(fStat, b) {
+  const svg = document.getElementById('svgBounds');
+  const maxAxis = Math.max(9.5, fStat + 1.2, b.i1_1 + 1.2);
+  const sx = v => 45 + (Math.min(maxAxis, Math.max(0, v)) / maxAxis) * 670;
+
+  const x0_10 = sx(b.i0_10), x1_10 = sx(b.i1_10);
+  const x0_5  = sx(b.i0_5),  x1_5  = sx(b.i1_5);
+  const x0_1  = sx(b.i0_1),  x1_1  = sx(b.i1_1);
+  const xf    = sx(fStat);
+
+  let ticks = '';
+  for (let v = 0; v <= Math.floor(maxAxis); v++) {
+    ticks += `<line x1="${sx(v)}" y1="145" x2="${sx(v)}" y2="153" stroke="#6e4752" stroke-width="1"/>
+              <text x="${sx(v)}" y="168" fill="#6e4752" font-size="11" text-anchor="middle">${v}</text>`;
+  }
+
+  svg.innerHTML = `
+    <!-- Background zones for 5% significance -->
+    <rect x="45" y="95" width="${x0_5 - 45}" height="34" fill="#fee2e2" rx="4"/>
+    <rect x="${x0_5}" y="95" width="${x1_5 - x0_5}" height="34" fill="#fef3c7"/>
+    <rect x="${x1_5}" y="95" width="${715 - x1_5}" height="34" fill="#dcfce7" rx="4"/>
+
+    <!-- Zone labels -->
+    <text x="${(45 + x0_5)/2}" y="116" fill="#991b1b" font-size="11" font-weight="700" text-anchor="middle">Kointeqrasiya Yoxdur</text>
+    <text x="${(x0_5 + x1_5)/2}" y="116" fill="#92400e" font-size="10" font-weight="700" text-anchor="middle">Şübhəli</text>
+    <text x="${(x1_5 + 715)/2}" y="116" fill="#166534" font-size="11" font-weight="700" text-anchor="middle">Uzunmüddətli Tarazlıq (Kointeqrasiya)</text>
+
+    <!-- 10%, 5%, 1% markers -->
+    <line x1="${x0_10}" y1="88" x2="${x0_10}" y2="135" stroke="#9f1239" stroke-dasharray="3,2"/>
+    <line x1="${x1_10}" y1="88" x2="${x1_10}" y2="135" stroke="#9f1239" stroke-dasharray="3,2"/>
+    <text x="${(x0_10+x1_10)/2}" y="82" fill="#9f1239" font-size="10" text-anchor="middle">10% [${b.i0_10}–${b.i1_10}]</text>
+
+    <line x1="${x0_5}" y1="68" x2="${x0_5}" y2="142" stroke="#4a0d1d" stroke-width="2"/>
+    <line x1="${x1_5}" y1="68" x2="${x1_5}" y2="142" stroke="#4a0d1d" stroke-width="2"/>
+    <text x="${(x0_5+x1_5)/2}" y="62" fill="#4a0d1d" font-size="11" font-weight="700" text-anchor="middle">5% Sərhəd [${b.i0_5}–${b.i1_5}]</text>
+
+    <line x1="${x0_1}" y1="88" x2="${x0_1}" y2="135" stroke="#881337" stroke-dasharray="4,2"/>
+    <line x1="${x1_1}" y1="88" x2="${x1_1}" y2="135" stroke="#881337" stroke-dasharray="4,2"/>
+    <text x="${(x0_1+x1_1)/2}" y="192" fill="#881337" font-size="10" text-anchor="middle">1% Kritik [${b.i0_1}–${b.i1_1}]</text>
+
+    <!-- Axis -->
+    <line x1="45" y1="145" x2="715" y2="145" stroke="#4a0d1d" stroke-width="1.5"/>
+    ${ticks}
+
+    <!-- Calculated F pointer -->
+    <line x1="${xf}" y1="24" x2="${xf}" y2="145" stroke="#be123c" stroke-width="3"/>
+    <rect x="${Math.min(610, Math.max(45, xf - 52))}" y="8" width="104" height="22" rx="6" fill="#881337"/>
+    <text x="${Math.min(662, Math.max(97, xf))}" y="23" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">F = ${fStat.toFixed(2)}</text>
+  `;
+}
+
+function renderArdlTable(fit, names) {
+  let html = `<thead><tr><th>Dəyişən / Parametr</th><th>Əmsal</th><th>Standart Xəta</th><th>t-statistika</th><th>Status</th></tr></thead><tbody>`;
+  names.forEach((nm, i) => {
+    const tAbs = Math.abs(fit.tstat[i]);
+    const sig = tAbs >= 2.12 ? `<span class="badge b-ok">5% əhəmiyyətli</span>` :
+                (tAbs >= 1.75 ? `<span class="badge b-warn">10% əhəmiyyətli</span>` : `<span style="color:var(--muted)">Zəif</span>`);
+    html += `<tr><td>${nm}</td><td>${fit.beta[i].toFixed(4)}</td><td>${fit.se[i].toFixed(4)}</td><td>${fit.tstat[i].toFixed(2)}</td><td>${sig}</td></tr>`;
+  });
+  html += `</tbody>`;
+  document.getElementById('tblArdlCoef').innerHTML = html;
+}
+
+// --- TAB 2: LONG-RUN ELASTICITY & ECM SIMULATOR ---
+function renderEcmSim() {
+  if (!latestModel) return;
+  const dE = parseFloat(document.getElementById('rngShockE').value);
+  const dK = parseFloat(document.getElementById('rngShockK').value);
+  const ect0 = parseFloat(document.getElementById('rngShockEct').value);
+  const override = document.getElementById('chkOverrideLambda').checked;
+
+  document.getElementById('lblShockE').textContent = (dE >= 0 ? "+" : "") + dE.toFixed(1) + "%";
+  document.getElementById('lblShockK').textContent = (dK >= 0 ? "+" : "") + dK.toFixed(1) + "%";
+  document.getElementById('lblShockEct').textContent = (ect0 >= 0 ? "+" : "") + ect0.toFixed(1) + "%";
+  document.getElementById('manualLambdaWrap').style.display = override ? "block" : "none";
+
+  let lam = override ? parseFloat(document.getElementById('rngManualLam').value) : latestModel.lam;
+  document.getElementById('lblManualLam').textContent = lam.toFixed(2);
+
+  const eE = latestModel.elastE;
+  const eK = latestModel.spec === 'full' ? latestModel.elastK : 0;
+
+  document.getElementById('kpiElastE').textContent = eE.toFixed(3);
+  document.getElementById('kpiElastK').textContent = latestModel.spec === 'full' ? eK.toFixed(3) : "N/A (2-dəyişənli)";
+  document.getElementById('kpiLambda').textContent = lam.toFixed(3);
+
+  let halfLifeTxt = "Qeyri-sabit";
+  if (lam < 0 && lam > -1) {
+    const hl = Math.log(0.5) / Math.log(1 + lam);
+    halfLifeTxt = hl.toFixed(2) + " il";
+  } else if (lam <= -1) {
+    halfLifeTxt = "< 1 il (sürətli)";
+  }
+  document.getElementById('kpiHalfLife').textContent = halfLifeTxt;
+
+  const lrImpact = eE * dE + eK * dK;
+  document.getElementById('kpiLrImpact').textContent = (lrImpact >= 0 ? "+" : "") + lrImpact.toFixed(2) + "%";
+
+  document.getElementById('ecmFormulaNote').innerHTML =
+    `<strong>İqtisadi Şərh:</strong> Enerji istehlakının 1% artımı uzunmüddətli dövrdə real ÜDM-i <b>${eE.toFixed(2)}%</b>` +
+    (latestModel.spec === 'full' ? `, əsas kapitalın 1% artımı isə <b>${eK.toFixed(2)}%</b> dəyişdirir.` : ` dəyişdirir.`) +
+    ` Tarazlıqdan yayınmanın hər il <b>${Math.abs(Math.min(0, lam) * 100).toFixed(1)}%</b>-i aradan qaldırılır.`;
+
+  // Trajectory t = 0..15
+  const H = 15;
+  const ectPath = [ect0];
+  const gdpPath = [0];
+  const lamEff = (lam < 0 && lam > -1.9) ? lam : -0.35;
+  for (let t = 1; t <= H; t++) {
+    const prevEct = ectPath[t - 1];
+    const nextEct = prevEct * (1 + lamEff);
+    ectPath.push(nextEct);
+    // Cumulative convergence toward new long-run equilibrium + correction of initial ECT shock
+    const conv = lrImpact * (1 - Math.pow(1 + lamEff, t)) - (ect0 - nextEct);
+    gdpPath.push(conv);
+  }
+
+  const svg = document.getElementById('svgEcm');
+  const allVals = [...ectPath, ...gdpPath, 0];
+  const minV = Math.min(...allVals) - 2, maxV = Math.max(...allVals) + 2;
+  const sx = t => 55 + (t / H) * 665;
+  const sy = v => 255 - ((v - minV) / (maxV - minV || 1)) * 215;
+
+  const pEct = ectPath.map((v, t) => `${t === 0 ? 'M' : 'L'}${sx(t).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+  const pGdp = gdpPath.map((v, t) => `${t === 0 ? 'M' : 'L'}${sx(t).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+
+  let xLabels = '';
+  for (let t = 0; t <= H; t += 3) {
+    xLabels += `<text x="${sx(t)}" y="275" fill="#6e4752" font-size="11" text-anchor="middle">${t} il</text>`;
+  }
+
+  svg.innerHTML = `
+    <line x1="55" y1="${sy(0)}" x2="720" y2="${sy(0)}" stroke="#9ca3af" stroke-dasharray="4,4"/>
+    <line x1="55" y1="30" x2="55" y2="255" stroke="#4a0d1d"/>
+    <line x1="55" y1="255" x2="720" y2="255" stroke="#4a0d1d"/>
+    <path d="${pEct}" fill="none" stroke="#be123c" stroke-width="2.5" stroke-dasharray="6,3"/>
+    <path d="${pGdp}" fill="none" stroke="#15803d" stroke-width="3"/>
+    ${ectPath.map((v, t) => `<circle cx="${sx(t)}" cy="${sy(v)}" r="3.5" fill="#be123c"/>`).join('')}
+    ${gdpPath.map((v, t) => `<circle cx="${sx(t)}" cy="${sy(v)}" r="3.5" fill="#15803d"/>`).join('')}
+    ${xLabels}
+    <rect x="68" y="14" width="12" height="12" fill="#15803d" rx="2"/>
+    <text x="86" y="24" fill="#271016" font-size="11" font-weight="600">Kumulyativ Real ÜDM Reaksiyası (%)</text>
+    <rect x="330" y="14" width="12" height="12" fill="#be123c" rx="2"/>
+    <text x="348" y="24" fill="#271016" font-size="11" font-weight="600">Tarazlıq Sapması ECT_t (%)</text>
+  `;
+}
+
+// --- TAB 3: ADF UNIT ROOT & CUSUM STABILITY ---
+function calcAdfTstat(series) {
+  // Dickey-Fuller regression with intercept: Δy_t = a + gamma * y_{t-1} + phi * Δy_{t-1}
+  const X = [], y = [];
+  for (let t = 2; t < series.length; t++) {
+    const dy = series[t] - series[t - 1];
+    const dy1 = series[t - 1] - series[t - 2];
+    y.push(dy);
+    X.push([1, series[t - 1], dy1]);
+  }
+  const fit = olsFit(X, y);
+  return fit ? fit.tstat[1] : 0;
+}
+
+function renderAdfAndCusum() {
+  const sorted = [...dataset].sort((a, b) => a.year - b.year);
+  const lnY = sorted.map(d => Math.log(d.gdp));
+  const lnE = sorted.map(d => Math.log(d.energy));
+  const lnK = sorted.map(d => Math.log(d.capital));
+
+  const diff = arr => arr.slice(1).map((v, i) => v - arr[i]);
+
+  const rows = [
+    { name: "ln(GDP) — Real ÜDM loqarifmi", lvl: calcAdfTstat(lnY), d1: calcAdfTstat(diff(lnY)) },
+    { name: "ln(Energy) — Enerji istehlakı loqarifmi", lvl: calcAdfTstat(lnE), d1: calcAdfTstat(diff(lnE)) },
+    { name: "ln(Capital) — Əsas kapital loqarifmi", lvl: calcAdfTstat(lnK), d1: calcAdfTstat(diff(lnK)) }
+  ];
+
+  // MacKinnon 5% critical value for N~23 with intercept is ~ -3.00
+  const crit5 = -3.00;
+  let tbl = `<thead><tr><th>Dəyişən</th><th>ADF Səviyyə I(0)</th><th>ADF 1-ci Fərq I(1)</th><th>5% Kritik Qiymət</th><th>İnteqrasiya Dərəcəsi</th></tr></thead><tbody>`;
+  rows.forEach(r => {
+    const isI0 = r.lvl < crit5;
+    const isI1 = r.d1 < crit5;
+    const order = isI0 ? `<span class="badge b-ok">I(0) Stasionar</span>` :
+                  (isI1 ? `<span class="badge b-ok">I(1) Stasionar</span>` : `<span class="badge b-warn">Zəif güclü / I(1)</span>`);
+    tbl += `<tr><td>${r.name}</td><td>${r.lvl.toFixed(3)}</td><td>${r.d1.toFixed(3)}</td><td>${crit5.toFixed(2)}</td><td>${order}</td></tr>`;
+  });
+
+  if (latestModel) {
+    const f = latestModel.fit;
+    // Jarque-Bera test on residuals
+    const n = f.e.length;
+    const m2 = f.e.reduce((s, v) => s + v * v, 0) / n;
+    const m3 = f.e.reduce((s, v) => s + v ** 3, 0) / n;
+    const m4 = f.e.reduce((s, v) => s + v ** 4, 0) / n;
+    const skew = m3 / Math.pow(m2, 1.5);
+    const kurt = m4 / (m2 * m2);
+    const jb = (n / 6) * (skew * skew + 0.25 * (kurt - 3) ** 2);
+
+    tbl += `<tr><td><strong>Durbin–Watson (Avtokorrelyasiya)</strong></td><td colspan="2">DW = ${f.dw.toFixed(3)}</td><td>~ 2.00</td><td><span class="badge ${f.dw > 1.3 && f.dw < 2.7 ? 'b-ok' : 'b-warn'}">${f.dw > 1.3 && f.dw < 2.7 ? 'Normal diapazon' : 'Yoxlanılmalıdır'}</span></td></tr>`;
+    tbl += `<tr><td><strong>Jarque–Bera (Qalıqların normallığı)</strong></td><td colspan="2">JB = ${jb.toFixed(3)}</td><td>5.99 (&chi;²<sub>2</sub>)</td><td><span class="badge ${jb < 5.99 ? 'b-ok' : 'b-warn'}">${jb < 5.99 ? 'Normal paylanma' : 'Kənarlaşma var'}</span></td></tr>`;
+  }
+  tbl += `</tbody>`;
+  document.getElementById('tblAdfDiag').innerHTML = tbl;
+
+  // CUSUM Recursive Residuals (Brown, Durbin & Evans, 1975)
+  if (!latestModel) return;
+  const { X, y, usedYears } = latestModel;
+  const T = y.length;
+  const k = X[0].length;
+  const w = [];
+  const cYears = [];
+
+  for (let r = k + 1; r <= T; r++) {
+    const Xsub = X.slice(0, r - 1);
+    const ysub = y.slice(0, r - 1);
+    const subFit = olsFit(Xsub, ysub);
+    if (!subFit) continue;
+    const xt = X[r - 1];
+    const pred = xt.reduce((s, v, j) => s + v * subFit.beta[j], 0);
+    let quad = 0;
+    for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) quad += xt[a] * subFit.invXtX[a][b] * xt[b];
+    const wt = (y[r - 1] - pred) / Math.sqrt(1 + quad);
+    w.push(wt);
+    cYears.push(usedYears[r - 1]);
+  }
+
+  const m = w.length;
+  if (m < 3) return;
+  const sigmaW = Math.sqrt(w.reduce((s, v) => s + v * v, 0) / Math.max(1, m - 1)) || 1;
+  const cusum = [];
+  let acc = 0;
+  for (let i = 0; i < m; i++) {
+    acc += w[i] / sigmaW;
+    cusum.push(acc);
+  }
+
+  // 5% critical bounds: +- [0.948 * sqrt(T - k) + 2 * 0.948 * (t - k) / sqrt(T - k)]
+  const a5 = 0.948;
+  const denom = Math.sqrt(Math.max(1, T - k));
+  const upper = [], lower = [];
+  for (let i = 0; i < m; i++) {
+    const step = i + 1;
+    const bVal = a5 * denom + (2 * a5 * step) / denom;
+    upper.push(bVal);
+    lower.push(-bVal);
+  }
+
+  const maxAbs = Math.max(...cusum.map(Math.abs));
+  const endCrit = upper[upper.length - 1];
+  const inside = cusum.every((v, i) => Math.abs(v) <= upper[i]);
+
+  document.getElementById('kpiCusumMax').textContent = maxAbs.toFixed(2);
+  document.getElementById('kpiCusumCrit').textContent = `±${endCrit.toFixed(2)}`;
+  document.getElementById('kpiCusumStatus').innerHTML = inside
+    ? `<span class="badge b-ok">Sabitdir (5% daxilində)</span>`
+    : `<span class="badge b-bad">Struktur qırılma siqnalı</span>`;
+
+  const svg = document.getElementById('svgCusum');
+  const yLim = Math.max(endCrit + 2, maxAbs + 2);
+  const sx = i => 60 + (i / Math.max(1, m - 1)) * 820;
+  const sy = v => 155 - (v / yLim) * 125;
+
+  const pCusum = cusum.map((v, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+  const pUp = upper.map((v, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+  const pLo = lower.map((v, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+
+  let yrTicks = '';
+  cYears.forEach((yr, i) => {
+    if (i % 2 === 0 || i === cYears.length - 1) {
+      yrTicks += `<text x="${sx(i)}" y="295" fill="#6e4752" font-size="11" text-anchor="middle">${yr}</text>`;
+    }
+  });
+
+  svg.innerHTML = `
+    <line x1="60" y1="${sy(0)}" x2="880" y2="${sy(0)}" stroke="#9ca3af" stroke-dasharray="4,4"/>
+    <line x1="60" y1="25" x2="60" y2="280" stroke="#4a0d1d"/>
+    <path d="${pUp}" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6,4"/>
+    <path d="${pLo}" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6,4"/>
+    <path d="${pCusum}" fill="none" stroke="#6b142b" stroke-width="3"/>
+    ${cusum.map((v, i) => `<circle cx="${sx(i)}" cy="${sy(v)}" r="4" fill="#881337"/>`).join('')}
+    ${yrTicks}
+    <text x="72" y="22" fill="#881337" font-size="12" font-weight="700">— CUSUM statistikası</text>
+    <text x="240" y="22" fill="#b91c1c" font-size="12" font-weight="700">--- 5% Kritik Sərhədlər</text>
+  `;
+}
+
+// --- TAB 4: DATABASE & EDITABLE COUNTRY SUPPORT ---
+function renderDatabaseTable() {
+  const sorted = [...dataset].sort((a, b) => a.year - b.year);
+  document.getElementById('activeCountryBadge').textContent = `Aktiv ölkə: ${currentCountry} (${sorted[0]?.year || ''}–${sorted[sorted.length - 1]?.year || ''})`;
+  document.getElementById('dbStatusText').textContent = `${currentCountry} (${sorted.length} müşahidə) — ` + (isEditing ? "Redaktə rejimi aktivdir" : "Aktiv baza");
+
+  let html = `<thead><tr>
+    <th>İl</th>
+    <th>Real ÜDM (mlrd $)</th>
+    <th>Enerji İstehlakı (EJ)</th>
+    <th>Əsas Kapital (mlrd $)</th>
+    <th>ln(GDP)</th>
+    <th>ln(Energy)</th>
+    <th>ln(Capital)</th>
+    ${isEditing ? '<th>Əməliyyat</th>' : ''}
+  </tr></thead><tbody>`;
+
+  sorted.forEach((row, idx) => {
+    const isCrisis = (row.year === 2015 || row.year === 2016 || row.year === 2020);
+    const trClass = isCrisis ? ' class="crisis-row"' : '';
+    if (isEditing) {
+      html += `<tr${trClass}>
+        <td><input class="cell-inp" type="number" id="ed_yr_${idx}" value="${row.year}"></td>
+        <td><input class="cell-inp" type="number" step="0.01" id="ed_gdp_${idx}" value="${row.gdp}"></td>
+        <td><input class="cell-inp" type="number" step="0.001" id="ed_eng_${idx}" value="${row.energy}"></td>
+        <td><input class="cell-inp" type="number" step="0.01" id="ed_cap_${idx}" value="${row.capital}"></td>
+        <td>${row.gdp > 0 ? Math.log(row.gdp).toFixed(4) : '—'}</td>
+        <td>${row.energy > 0 ? Math.log(row.energy).toFixed(4) : '—'}</td>
+        <td>${row.capital > 0 ? Math.log(row.capital).toFixed(4) : '—'}</td>
+        <td><button class="btn btn-outline" style="padding:3px 8px;margin:0;font-size:0.75rem;" onclick="deleteRow(${idx})">Sil</button></td>
+      </tr>`;
+    } else {
+      html += `<tr${trClass}>
+        <td>${row.year}${isCrisis ? ' *' : ''}</td>
+        <td>${row.gdp.toFixed(2)}</td>
+        <td>${row.energy.toFixed(3)}</td>
+        <td>${row.capital.toFixed(2)}</td>
+        <td>${Math.log(row.gdp).toFixed(4)}</td>
+        <td>${Math.log(row.energy).toFixed(4)}</td>
+        <td>${Math.log(row.capital).toFixed(4)}</td>
+      </tr>`;
+    }
+  });
+  html += `</tbody>`;
+  document.getElementById('tblDatabase').innerHTML = html;
+}
+
+function toggleEditMode() {
+  isEditing = !isEditing;
+  document.getElementById('btnToggleEdit').textContent = isEditing ? "Redaktəni Bağla" : "Redaktə et / Başqa ölkə daxil et";
+  document.getElementById('btnSaveEdit').style.display = isEditing ? "inline-block" : "none";
+  document.getElementById('btnAddRow').style.display = isEditing ? "inline-block" : "none";
+  document.getElementById('bulkImportBox').style.display = isEditing ? "block" : "none";
+  document.getElementById('inpCountryName').value = currentCountry;
+  renderDatabaseTable();
+}
+
+function saveEditedTable() {
+  const sorted = [...dataset].sort((a, b) => a.year - b.year);
+  const updated = [];
+  for (let i = 0; i < sorted.length; i++) {
+    const yr = parseInt(document.getElementById(`ed_yr_${i}`).value, 10);
+    const gdp = parseFloat(document.getElementById(`ed_gdp_${i}`).value);
+    const eng = parseFloat(document.getElementById(`ed_eng_${i}`).value);
+    const cap = parseFloat(document.getElementById(`ed_cap_${i}`).value);
+    if (!isNaN(yr) && gdp > 0 && eng > 0 && cap > 0) {
+      updated.push({ year: yr, gdp, energy: eng, capital: cap });
+    }
+  }
+  if (updated.length >= 6) {
+    dataset = updated;
+    const cName = document.getElementById('inpCountryName').value.trim();
+    if (cName) currentCountry = cName;
+    isEditing = false;
+    document.getElementById('btnToggleEdit').textContent = "Redaktə et / Başqa ölkə daxil et";
+    document.getElementById('btnSaveEdit').style.display = "none";
+    document.getElementById('btnAddRow').style.display = "none";
+    document.getElementById('bulkImportBox').style.display = "none";
+    updateAll();
+  } else {
+    alert("ARDL hesablaması üçün ən azı 6 müsbət müşahidə sətri daxil edilməlidir.");
+  }
+}
+
+function addEmptyRow() {
+  const sorted = [...dataset].sort((a, b) => a.year - b.year);
+  const last = sorted[sorted.length - 1] || { year: 2023, gdp: 50, energy: 0.5, capital: 10 };
+  dataset.push({ year: last.year + 1, gdp: last.gdp, energy: last.energy, capital: last.capital });
+  renderDatabaseTable();
+}
+
+function deleteRow(idx) {
+  const sorted = [...dataset].sort((a, b) => a.year - b.year);
+  if (sorted.length <= 6) {
+    alert("Minimum 6 sətir saxlanılmalıdır.");
+    return;
+  }
+  sorted.splice(idx, 1);
+  dataset = sorted;
+  renderDatabaseTable();
+}
+
+function importBulkCountry() {
+  const raw = document.getElementById('bulkCsvArea').value.trim();
+  const cName = document.getElementById('inpCountryName').value.trim() || "Xüsusi Ölkə";
+  if (!raw) {
+    alert("Zəhmət olmasa CSV/Excel sətirlərini daxil edin.");
+    return;
+  }
+  const parsed = [];
+  raw.split('\n').forEach(line => {
+    const parts = line.trim().split(/[,;\t]+/).map(Number);
+    if (parts.length >= 4 && !isNaN(parts[0]) && parts[1] > 0 && parts[2] > 0 && parts[3] > 0) {
+      parsed.push({ year: Math.round(parts[0]), gdp: parts[1], energy: parts[2], capital: parts[3] });
+    }
+  });
+  if (parsed.length < 6) {
+    alert("Minimum 6 düzgün sətir (İl, ÜDM, Enerji, Kapital) daxil edilməlidir.");
+    return;
+  }
+  dataset = parsed;
+  currentCountry = cName;
+  isEditing = false;
+  document.getElementById('btnToggleEdit').textContent = "Redaktə et / Başqa ölkə daxil et";
+  document.getElementById('btnSaveEdit').style.display = "none";
+  document.getElementById('btnAddRow').style.display = "none";
+  document.getElementById('bulkImportBox').style.display = "none";
+  updateAll();
+}
+
+function appendCsvRows() {
+  const raw = document.getElementById('csvAppendBox').value.trim();
+  if (!raw) return;
+  let added = 0;
+  raw.split('\n').forEach(line => {
+    const parts = line.trim().split(/[,;\t]+/).map(Number);
+    if (parts.length >= 4 && !isNaN(parts[0]) && parts[1] > 0 && parts[2] > 0 && parts[3] > 0) {
+      const yr = Math.round(parts[0]);
+      dataset = dataset.filter(d => d.year !== yr);
+      dataset.push({ year: yr, gdp: parts[1], energy: parts[2], capital: parts[3] });
+      added++;
+    }
+  });
+  if (added > 0) {
+    document.getElementById('csvAppendBox').value = "";
+    updateAll();
+  } else {
+    alert("Düzgün format: İl, ÜDM, Enerji, Kapital (məs: 2024, 71.20, 0.73, 12.60)");
+  }
+}
+
+function resetDefaultData() {
+  currentCountry = "Azərbaycan";
+  dataset = JSON.parse(JSON.stringify(AZ_DEFAULT_DATA));
+  isEditing = false;
+  document.getElementById('btnToggleEdit').textContent = "Redaktə et / Başqa ölkə daxil et";
+  document.getElementById('btnSaveEdit').style.display = "none";
+  document.getElementById('btnAddRow').style.display = "none";
+  document.getElementById('bulkImportBox').style.display = "none";
+  updateAll();
+}
+
+function updateAll() {
+  runArdlModel();
+  renderEcmSim();
+  renderAdfAndCusum();
+  renderDatabaseTable();
+}
+
+updateAll();
+</script>
+</body>
+</html>
